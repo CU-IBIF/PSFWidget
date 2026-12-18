@@ -7,6 +7,9 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Raw Airyscan CZI files with an H (phase) axis now open: phase H1 is read,
+  which holds the confocal and Airyscan sum channels, and a warning says that
+  raw Airyscan detector channels need ZEN's Airyscan Processing.
 - Project plan, requirements, milestones, and V&V plan (`docs/`).
 - Project scaffold (M0, tasks T0.1 and T0.2):
   - `src/` package layout with one subpackage per work package;

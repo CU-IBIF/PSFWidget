@@ -18,7 +18,8 @@ from psfwidget.synthetic import FWHM_PER_SIGMA
 
 
 def _gauss(x: np.ndarray, a: float, c: float, fwhm: float, b: float) -> np.ndarray:
-    return a * np.exp(-0.5 * ((x - c) / (fwhm / FWHM_PER_SIGMA)) ** 2) + b
+    y = a * np.exp(-0.5 * ((x - c) / (fwhm / FWHM_PER_SIGMA)) ** 2) + b
+    return np.asarray(y, dtype=float)
 
 
 @pytest.mark.req("MET-01", "MET-10")
@@ -75,7 +76,7 @@ def _ellipse(
     du, dv = u - centre[0], v - centre[1]
     along = math.cos(theta) * du + math.sin(theta) * dv
     across = -math.sin(theta) * du + math.cos(theta) * dv
-    return (
+    y = (
         300
         * np.exp(
             -0.5
@@ -83,6 +84,7 @@ def _ellipse(
         )
         + 20
     )
+    return np.asarray(y, dtype=float)
 
 
 @pytest.mark.req("MET-02", "MET-08")
