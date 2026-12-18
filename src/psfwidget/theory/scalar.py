@@ -114,7 +114,8 @@ def _disc_mask(size: int, step: float, radius: float) -> NDArray[np.float64]:
     axis = (np.arange(size) - size // 2) * step
     fine = (axis[:, None] + offsets[None, :] * step).ravel()
     inside = (fine[:, None] ** 2 + fine[None, :] ** 2) <= radius**2
-    return inside.reshape(size, sub, size, sub).mean(axis=(1, 3)).astype(np.float64)
+    weights = inside.reshape(size, sub, size, sub).mean(axis=(1, 3))
+    return np.asarray(weights, dtype=np.float64)
 
 
 def _pinhole_integral(
