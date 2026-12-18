@@ -8,6 +8,9 @@ Metadata is read from the file's XML. Two points are handled deliberately:
   track has several lasers on.
 * The ``Microscope/System`` entry is not used. A facility LSM 980 file
   reports ``LSM 800`` there.
+* A raw Airyscan file has an H (phase) axis. Its confocal and Airyscan sum
+  channels hold their data at the first phase, H1, which is read; the raw
+  Airyscan detector channels need ZEN's Airyscan Processing.
 """
 
 from __future__ import annotations
@@ -49,6 +52,12 @@ _MODALITIES = {
     "spinningdiskconfocal": Modality.SPINNING_DISK,
     "widefield": Modality.WIDEFIELD,
 }
+_PHASE_WARNING = (
+    "raw Airyscan file: the H (phase) axis has {n} positions and only H1 was read. "
+    "Confocal and Airyscan sum channels hold their data there; a raw Airyscan "
+    "channel holds only part of its detector data at H1, so open the file that "
+    "ZEN's Airyscan Processing writes to measure it"
+)
 
 
 def _text(element: Element | None, path: str) -> str | None:
@@ -218,16 +227,21 @@ def open_series(path: Path, series: int, timepoint: int, tile: int) -> SeriesDat
             )
         image = scenes[series]
         info = _series_info(series, image)
-        check_selection(info.sizes, timepoint=timepoint, tile=tile)
+        check_selection(info.sizes, timepoint=timepoint, tile=tile, extra_allowed="H")
         n_channels, n_z = info.sizes.get("C", 1), info.sizes.get("Z", 1)
+        n_phases = info.sizes.get("H", 1)
+        # Selections are file coordinates: H1 is where the H axis starts.
+        first_phase = dict(zip(image.dims, image.start, strict=True)).get("H", 0)
         root = handle.xml_element
         if root is None:
             root = Element("ImageDocument")
         metadata = metadata_from_xml(root, n_channels, n_z)
+        if n_phases > 1:
+            metadata = metadata.with_warning(_PHASE_WARNING.format(n=n_phases))
         dtype = np.dtype(image.dtype)
 
     shape = (n_channels, n_z, info.sizes["Y"], info.sizes["X"])
-    wanted = {"T": timepoint, "M": tile}
+    wanted = {"T": timepoint, "M": tile, "H": first_phase}
 
     def load_channel(channel: int) -> NDArray[Any]:
         selection: dict[str, Any] = {

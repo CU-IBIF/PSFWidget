@@ -190,3 +190,68 @@ def test_check_selection() -> None:
     with pytest.raises(UnsupportedFileError, match=r"unsupported image axes \['H'\]"):
         check_selection(sizes | {"H": 4}, timepoint=0, tile=0)
     check_selection(sizes | {"H": 4}, timepoint=0, tile=0, extra_allowed="H")
+
+
+class _FakeCziImage:
+    """Stands in for a czifile scene of a raw Airyscan file (sizes as ZEN writes them)."""
+
+    name = "raw Airyscan"
+    dtype = np.dtype(np.uint8)
+
+    def __init__(self, sizes: dict[str, int], start: dict[str, int], data: np.ndarray) -> None:
+        self.sizes, self._start, self._data = sizes, start, data
+        self.selections: list[dict[str, int]] = []
+
+    @property
+    def dims(self) -> tuple[str, ...]:
+        return tuple(self.sizes)
+
+    @property
+    def start(self) -> tuple[int, ...]:
+        return tuple(self._start.get(axis, 0) for axis in self.sizes)
+
+    def __call__(self, **selection: int) -> _FakeCziImage:
+        self.selections.append(selection)
+        index = tuple(
+            selection[axis] - self._start.get(axis, 0) if axis in selection else slice(None)
+            for axis in self.sizes
+        )
+        sizes = {axis: n for axis, n in self.sizes.items() if axis not in selection}
+        return _FakeCziImage(sizes, {}, self._data[index])
+
+    def asarray(self) -> np.ndarray:
+        return self._data
+
+
+@pytest.mark.req("IMP-01")
+def test_raw_airyscan_czi_reads_phase_h1(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A CZI with an H (phase) axis opens at H1 and says so (LSM 980 raw Airyscan)."""
+    sizes = {"H": 4, "C": 2, "Z": 3, "Y": 5, "X": 6}
+    data = np.arange(4 * 2 * 3 * 5 * 6, dtype=np.uint8).reshape(4, 2, 3, 5, 6)
+    image = _FakeCziImage(sizes, {"H": 0}, data)
+
+    class FakeFile:
+        xml_element = None
+
+        def __init__(self, _path: Path) -> None:
+            self.scenes = {0: image}
+
+        def __enter__(self) -> FakeFile:
+            return self
+
+        def __exit__(self, *_: object) -> None:
+            pass
+
+    monkeypatch.setattr("psfwidget.io._czi.czifile.CziFile", FakeFile)
+    path = tmp_path / "raw.czi"
+    path.write_bytes(b"CZI")
+    stack = read_stack(path, compute_hash=False)
+    assert stack.shape == (2, 3, 5, 6)
+    np.testing.assert_array_equal(stack.channel(1), data[0, 1])
+    assert image.selections[-1]["H"] == 0
+    assert any("H (phase) axis has 4 positions" in w for w in stack.metadata.warnings)
+
+    image._start = {"H": 2}  # the axis may start elsewhere in file coordinates
+    stack = read_stack(path, compute_hash=False)
+    np.testing.assert_array_equal(stack.channel(0), data[0, 0])
+    assert image.selections[-1]["H"] == 2
