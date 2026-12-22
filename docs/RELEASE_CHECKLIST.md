@@ -7,7 +7,7 @@ later). Tick each item in the release's pull request or issue.
 
 - [ ] All milestone tasks for the release are done or explicitly deferred in `docs/STATUS.md`.
 - [ ] No open `anomaly` issue of severity Critical or Major, or a signed risk acceptance for each (VV_PLAN §6).
-- [ ] CI is green on `main`: lint, types, traceability, licences, tests on Windows, macOS, and Linux (Python 3.12–3.14), GUI, API reference, and packages. For now, Linux tests run only when the *CI* workflow is started by hand.
+- [ ] CI is green on `main`: lint, types, traceability, licences, tests on Windows, macOS, and Linux (Python 3.12–3.14), GUI, API reference, and packages.
 - [ ] Validation records for this release are complete and signed (VV_PLAN §7; `docs/validation/`).
 - [ ] Changes to how any **tracked metric** is computed are listed in `CHANGELOG.md` with their expected effect on Levey-Jennings charts (VV_PLAN §8).
 - [ ] `CHANGELOG.md`: move *Unreleased* entries under the new version and date.
