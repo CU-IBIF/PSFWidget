@@ -319,7 +319,7 @@ def parse_config(data: Mapping[str, Any], path: Path) -> AutomationConfig:
     if is_network_path(database_path):
         raise ConfigError(
             f"[database]: {database_path} is on a network share; keep the database on the "
-            "acquisition PC's local disk and use [backup] to copy it to the network (NFR-11)"
+            "workstation's local disk and use [backup] to copy it to the network (NFR-11)"
         )
     return AutomationConfig(
         path=path,

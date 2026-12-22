@@ -201,7 +201,7 @@ All metrics are computed per bead and summarized per field as n, mean, SD, media
 | NFR-08 | **Usability:** a new user can complete a session analysis from the GUI in 10 minutes or less using the quick-start guide. | S |
 | NFR-09 | **Maintainability:** ≥ 85% line coverage on the core package, typed public API, and documented modules. | S |
 | NFR-10 | **Licensing:** all dependencies are compatible with distribution under the repository's MIT license. GPL dependencies are flagged before adoption. | M |
-| NFR-11 | **Deployment:** the tool runs on each acquisition PC with its own local results database. Only reports, exports, status files, and backups are written to network folders; the database itself shall not be placed on a network share. Scheduled analysis shall run at reduced process priority so that it does not disturb acquisition. | M |
+| NFR-11 | **Deployment:** the tool runs on an analysis workstation away from the microscopes, with a local results database that can hold all instruments. Acquisition PCs only save images; they need no installation. Only reports, exports, status files, and backups are written to network folders; the database itself shall not be placed on a network share. Scheduled analysis shall run at reduced process priority so that it does not disturb other work on the computer. | M |
 
 
 ### 3.10 Quality assurance for GLP conformance (QA)
@@ -467,8 +467,9 @@ Durations are indicative estimates for roughly one developer, with facility staf
 | Real PSF much wider than theory (aberration), so a box sized from theory truncates the bead | Biased FWHM | The measurement box is re-sized from the measured median FWHM (up to 4× theory) and the channel re-measured; noted in the results |
 | Vendor metadata quirks (Leica stores a negative z step; Leica sequential scans store one setting block per sequence plus stale blocks, each listing all four detector slots, so channel wavelengths must come from the active detector and laser of the matching `Seq.` block. Nikon AX files report the lower edge of the detection band as the emission wavelength and record no pinhole with the NSPARC detector. A Nikon spinning-disk file gave the wrong excitation and no emission for one channel in the structured metadata while the free-text description was right. The NIS-Elements OME-TIFF export rounds pixel size to six significant figures) | Wrong voxel size or flipped stacks | Reader normalizes sign and records it; golden-file expectations cover each quirk found |
 | Scheduled jobs fail silently on facility PCs | Missed QC | Run logs, status files, "last successful run" shown in the trend report |
-| Analysis on an acquisition PC slows a running acquisition | Disturbed experiments | Scheduled runs at reduced process priority; ingest schedule can avoid core hours (NFR-11) |
-| Local databases on acquisition PCs are lost with a disk failure | Loss of QC history (GLP record loss) | Scheduled, checksum-verified backups to a network folder with retention (AUT-07); restore drill in V&V |
+| Analysis on an acquisition PC slows an acquisition or keeps users from the microscope | Disturbed experiments, blocked access | Analysis runs on a separate workstation (NFR-11, question 7); scheduled runs also use reduced process priority |
+| An image never reaches the analysis workstation | Missed QC | The facility's QA hub lists filed images without a result (its requirement ANA-13); trend reports show gaps |
+| The local database on the workstation is lost with a disk failure | Loss of QC history (GLP record loss) | Scheduled, checksum-verified backups to a network folder with retention (AUT-07); restore drill in V&V |
 | GLP expectations exceed what a desktop tool can enforce (e.g. OS account control, clock integrity) | Audit findings | Document the procedural controls the facility provides (accounts, clock sync, folder permissions) in the validation records (QA-07); the tool records identity, host, and time but does not replace them |
 
 ---
@@ -481,7 +482,7 @@ Durations are indicative estimates for roughly one developer, with facility staf
 4. **Distribution:** *Answered 2026-11-13:* writing to network folders is the v1.0 solution. Email, Teams, or Slack would need IT involvement and stay out of scope.
 5. **Regulatory context:** *Answered 2026-11-13:* formally internal QC, but the tool shall **conform to GLP** (OECD GLP principles and Advisory Document No. 17). This adds the QA requirements in §3.10 and sets the rigour of the audit trail, approvals, and V&V sign-off.
 6. **Spec limits:** *Answered 2026-11-13:* facility-determined limits for now. No default limits are shipped; a session with no limits and no control limits yet is reported as NOT EVALUATED. Published guidance (e.g. QUAREP-LiMi) may be cited in the profiles but is not applied automatically.
-7. **Deployment:** *Answered 2026-11-13:* the tool runs on **each acquisition PC**, each with its own local database (NFR-11). Reports, status files, and database backups go to network folders (AUT-07). Cross-instrument views read the network outputs, not a shared database.
+7. **Deployment:** *Answered 2026-11-13:* the tool runs on **each acquisition PC**, each with its own local database. *Changed 2026-12-22:* the tool runs on **one analysis workstation away from the microscopes**, so that analysis does not block access to them; images reach it through a network folder, and one local database holds all instruments, told apart by the profile's instrument ID (NFR-11). Reports, status files, and database backups go to network folders (AUT-07). Cross-instrument views read the network outputs, not a shared database.
 8. **Spelling:** *Answered 2026-11-13:* *Levey-Jennings* in full in the UI and reports; *LJ* is acceptable as an abbreviation.
 
 ---

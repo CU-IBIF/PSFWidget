@@ -33,7 +33,7 @@ later). Tick each item in the release's pull request or issue.
 
 ## After release
 
-- [ ] Install the release on one acquisition PC from the pins:
+- [ ] Install the release on the analysis workstation from the pins:
 
   ```bash
   python -m pip install -r requirements/validated-report.txt "psfwidget[report]==X.Y.Z"
@@ -42,4 +42,4 @@ later). Tick each item in the release's pull request or issue.
 - [ ] Run `psfwidget selftest --out <qualification folder>` and sign the IQ/OQ record.
 - [ ] Back up each results database before the upgrade; open it once (upgrades are in place and audited).
 - [ ] Record the version in the instrument's QC log; add a tracking event if a metric's computation changed.
-- [ ] Roll out to the remaining PCs the same way.
+- [ ] Roll out to any other PC with PSFWidget the same way.

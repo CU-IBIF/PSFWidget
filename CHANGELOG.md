@@ -238,6 +238,10 @@ All notable changes to this project are documented here. The format follows
 
 
 ### Changed
+- Deployment: PSFWidget runs on an analysis workstation away from the
+  microscopes, with one local database for all instruments, instead of on each
+  acquisition PC (NFR-11; facility decision of 2026-12-22). The plan, manuals,
+  VAL-05, and one error message say so; the analysis is unchanged.
 - Theory (THE-02): both the scalar and the vectorial (Richards–Wolf) model
   are calculated for every channel, with the same settings, and reported:
   a theory and a ratio column for each in the report's summary table, both
