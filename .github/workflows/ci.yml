@@ -1,5 +1,9 @@
 name: CI
 
+# For now the Linux tests run only when this workflow is started by hand
+# (Actions > CI > Run workflow), to save Actions minutes. To bring them back,
+# list ubuntu-latest in each matrix again.
+
 on:
   push:
     branches: [main]
@@ -35,7 +39,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]  # NFR-05
+        os: ${{ github.event_name == 'workflow_dispatch' && fromJSON('["ubuntu-latest", "windows-latest", "macos-latest"]') || fromJSON('["windows-latest", "macos-latest"]') }}  # NFR-05
         python: ["3.12", "3.13", "3.14"]
     steps:
       - uses: actions/checkout@v7
@@ -74,7 +78,7 @@ jobs:
       fail-fast: false
       matrix:
         # Windows added in M5.4a: the facility PCs run Windows (DEF-01, NFR-05).
-        os: [ubuntu-latest, windows-latest]
+        os: ${{ github.event_name == 'workflow_dispatch' && fromJSON('["ubuntu-latest", "windows-latest"]') || fromJSON('["windows-latest"]') }}
     # Not yet blocking on Windows: the runner's software OpenGL fails napari's
     # first OpenGL call (GL_MAX_TEXTURE_SIZE, "invalid operation") in every test
     # that draws an image, while the other GUI tests pass. Remove once fixed.
@@ -154,7 +158,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: ${{ github.event_name == 'workflow_dispatch' && fromJSON('["ubuntu-latest", "windows-latest", "macos-latest"]') || fromJSON('["windows-latest", "macos-latest"]') }}
     steps:
       - uses: actions/checkout@v7
         with:

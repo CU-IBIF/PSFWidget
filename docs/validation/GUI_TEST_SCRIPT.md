@@ -1,7 +1,7 @@
 # GUI Test Script (T11.4)
 
 **Purpose:** verify the napari GUI by hand on each supported platform
-(UI-01 to UI-04, DET-07, QA-02, NFR-05). CI runs automated GUI tests on Linux
+(UI-01 to UI-04, DET-07, QA-02, NFR-05). CI, when started by hand, runs automated GUI tests on Linux
 only; this script covers Windows 10/11 and the two latest macOS versions, and
 the look and feel that automated tests cannot judge.
 
