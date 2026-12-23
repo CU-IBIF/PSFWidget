@@ -1,10 +1,10 @@
 # PSFWidget Install Guide
 
-**Draft** for version 0.0.1.dev0 (pre-release), updated 2026-11-20.
+**Draft** for version 0.0.1.dev0 (pre-release), updated 2026-12-22.
 Companion: [User manual](USER_MANUAL.md). Status of the software: [STATUS.md](../STATUS.md).
 
 This guide covers installing PSFWidget, checking the installation (and
-recording the check for GLP), setting up an acquisition PC for scheduled
+recording the check for GLP), setting up the analysis workstation for scheduled
 runs, upgrading, and uninstalling.
 
 ---
@@ -29,13 +29,16 @@ PSFWidget comes in parts ("extras"). Pick the line that matches the computer:
 
 | Computer | Install | Gives you |
 |---|---|---|
-| Analysis workstation (with GUI) | `psfwidget[napari]` | the napari GUI, reports, charts, Excel export, and the command line |
-| Acquisition PC running scheduled QC | `psfwidget[report]` | the command line, reports, charts, Excel export, scheduled runs (add `[napari]` if staff also use the GUI there) |
+| Analysis workstation (with GUI) | `psfwidget[napari]` | the napari GUI, reports, charts, Excel export, the command line, and scheduled runs |
+| Analysis workstation without the GUI | `psfwidget[report]` | the same without napari |
 | Headless analysis only | `psfwidget` | analysis to CSV and JSON, the results database, and the command line; no reports or charts |
 
-The facility deployment (decided 2026-11-13) is **one installation per
-acquisition PC**, each with its own local results database, writing reports
-and database backups to network folders.
+The facility deployment (decided 2026-12-22, replacing one installation per
+acquisition PC) is **one analysis workstation away from the microscopes**, so
+that analysis does not keep users from an instrument. The acquisition PCs only
+save images to a network folder and need no installation. The workstation has
+one local results database for all instruments and writes reports and database
+backups to network folders.
 
 ### 1.3 Licences
 
@@ -185,7 +188,7 @@ Then:
 If napari does not start, see §8.
 
 PSFWidget is tested with napari 0.10.0 and PySide6 6.12 on Linux, and with the
-same versions on Windows in CI. Record the versions on each acquisition PC
+same versions on Windows in CI. Record the versions on the workstation
 with `napari --info` (keep the output with the IQ record).
 
 ---
@@ -217,16 +220,16 @@ See the user manual, chapter 4, for every profile setting.
 
 ---
 
-## 6. Acquisition PC: scheduled runs
+## 6. Analysis workstation: scheduled runs
 
 ### 6.1 Folders
 
 | What | Where | Why |
 |---|---|---|
-| Results database (`qc.sqlite`) | **local disk** of the acquisition PC, e.g. `C:\PSFWidget\data` | SQLite on a network share risks corruption; PSFWidget refuses a database path on a network share (NFR-11) |
-| Bead stacks to analyse (watched folder) | where the microscope software saves them, local or network | |
-| Reports, `STATUS.json`, `ALERT.txt` | network folder, e.g. `\\server\qc\reports\sp8` | so everyone can read them |
-| Database backups | network folder, e.g. `\\server\qc\backups\sp8` | protects the local database |
+| Results database (`qc.sqlite`) | **local disk** of the workstation, e.g. `C:\PSFWidget\data` | SQLite on a network share risks corruption; PSFWidget refuses a database path on a network share (NFR-11) |
+| Bead stacks to analyse (watched folder) | network folder that the acquisition PCs save to, e.g. `\\server\qc\images\sp8` | the microscopes stay free; one `[[watch]]` table per instrument |
+| Reports, `STATUS.json`, `ALERT.txt` | network folder, e.g. `\\server\qc\reports` | so everyone can read them |
+| Database backups | network folder, e.g. `\\server\qc\backups` | protects the local database |
 
 ### 6.2 Configuration
 
@@ -239,6 +242,10 @@ psfwidget check-config C:\PSFWidget\qc.toml
 
 It reports every problem by table and key, or prints what it would do and
 what is due now. The user manual, chapter 9, describes every setting.
+
+If the facility's QA hub (IBIF-QAQC) files the images, watch the folders of
+filed images, one per instrument, and not the folder that new images arrive in:
+the hub renames them there. Its guide `docs/WORKSTATION.md` has examples.
 
 ### 6.3 Run on a schedule
 
@@ -270,8 +277,8 @@ psfwidget watch --config C:\PSFWidget\qc.toml
 
 `psfwidget run` only runs the jobs that are due (ingest, trend report,
 backup) and exits, so starting it every 5 minutes is cheap. Two runs never
-overlap. Scheduled runs lower their own process priority so they do not slow
-an acquisition.
+overlap. Scheduled runs lower their own process priority so they do not
+slow other work on the computer.
 
 ### 6.4 Check that it works
 

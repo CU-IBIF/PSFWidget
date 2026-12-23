@@ -635,7 +635,8 @@ count, comparison with theory, settings).
 
 ### 9.1 The configuration file
 
-One TOML file per acquisition PC; paths are relative to the file. Example:
+One TOML file for the analysis workstation, with a `[[watch]]` table per
+instrument; paths are relative to the file. Example:
 [`examples/automation/qc.toml`](../../examples/automation/qc.toml).
 
 | Table / key | Meaning | Default |

@@ -1,6 +1,6 @@
 """Import (merge) another results database into this one (TRK-10).
 
-Typical uses: bringing an acquisition PC's results together for review, or
+Typical uses: bringing the results of several PCs together for review, or
 restoring sessions recorded on a replacement PC. Everything is copied as
 recorded: original users, hosts, and times are kept, and nothing in the
 target is changed (the target stays append-only).

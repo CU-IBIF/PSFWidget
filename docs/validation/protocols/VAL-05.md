@@ -21,7 +21,7 @@ Show that unattended PSFWidget QC catches what the facility's current QC catches
 
 ## 3. Materials
 
-Acquisition PCs set up per the install guide §6 (local database, network reports and backups, scheduled runs); the current QC routine.
+The analysis workstation set up per the install guide §6 (local database, images from the acquisition PCs through a network folder, network reports and backups, scheduled runs); the current QC routine.
 
 ## 4. Method
 

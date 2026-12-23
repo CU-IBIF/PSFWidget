@@ -1,6 +1,6 @@
 """Database backups, deployment checks, and process priority (AUT-07, NFR-11).
 
-The results database lives on the acquisition PC (NFR-11); backups are its
+The results database lives on the analysis workstation (NFR-11); backups are its
 copy on the network. Each backup is a consistent SQLite copy made while the
 database may be open, verified by opening it and checking its integrity, and
 written with a ``.sha256`` file so later corruption of the copy is detectable.
